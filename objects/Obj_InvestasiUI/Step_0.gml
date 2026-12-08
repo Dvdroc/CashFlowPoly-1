@@ -35,31 +35,14 @@ if(visible){
 	    {
 	        if(global.Uang >= global.harga_emas * quantity)
 	        {
+	            scr_action_begin();
 	            global.Uang -= (global.harga_emas * quantity);
 	            global.inventory[? "Emas"] += quantity;
-				if(global.current_player == array_length(global.player) - 1){
-					scr_save_player()
-					if(global.day != "sabtu"){
-						if(global.activity_points <= 0){
-							if(global.player_sebelumnya != array_length(global.player) - 1){
-						        global.activity_points = 2;
-						    }
-							global.current_player = global.player_sebelumnya;
-							global.tampilan = 0;
-							scr_load_player();
-							scr_next_player();
-						}else{
-							global.current_player = global.player_sebelumnya;
-							global.tampilan = 0;
-							scr_load_player();
-						}
-					}else{
-						global.tampilan = 0;
-						global.activity_points = 0;
-						global.current_player = 0;
-						scr_load_player();
-					}
-				}else scr_next_player();
+	            scr_action_end("beli_emas", {
+	                harga: global.harga_emas,
+	                jumlah: quantity
+	            }, quantity > 0);
+				scr_investasi_next();
 				room_restart();
 	        }
 	    }
@@ -69,32 +52,15 @@ if(visible){
 	    {
 	        if(global.inventory[? "Emas"] >= quantity)
 	        {
+	            scr_action_begin();
 	            global.inventory[? "Emas"] -= quantity;
 	            global.Uang += (global.harga_emas * quantity);
-				if(global.current_player == array_length(global.player) - 1){
-					scr_save_player()
-					if(global.day != "sabtu"){
-						if(global.activity_points <= 0){
-							if(global.player_sebelumnya != array_length(global.player) - 1){
-						        global.activity_points = 2;
-						    }
-							global.current_player = global.player_sebelumnya;
-							global.tampilan = 0;
-							scr_load_player();
-							scr_next_player();
-						}else{
-							global.current_player = global.player_sebelumnya;
-							global.tampilan = 0;
-							scr_load_player();
-						}
-					}else{
-						global.tampilan = 0;
-						global.activity_points = 0
-						global.current_player = 0
-						scr_load_player();
-					}
-				}else scr_next_player()
-				room_restart()
+	            scr_action_end("jual_emas", {
+	                harga: global.harga_emas,
+	                jumlah: quantity
+	            }, quantity > 0);
+				scr_investasi_next();
+				room_restart();
 	        }
 	    }
 	}

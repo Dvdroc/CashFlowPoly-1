@@ -1,0 +1,287 @@
+{
+  "schema": 1,
+  "mode": "mahir",
+  "start": {
+    "day": "senin",
+    "tanggal": 1,
+    "activity_points": 2,
+    "current_player": 0,
+    "tampilan": 0,
+    "pekan": 0,
+    "harga_emas": 5
+  },
+  "bahan_baku": [
+    { "name": "Nasi", "harga_dasar": 1, "harga": 1 },
+    { "name": "Sayur", "harga_dasar": 2, "harga": 2 },
+    { "name": "Tahu", "harga_dasar": 3, "harga": 3 },
+    { "name": "Telur", "harga_dasar": 4, "harga": 4 },
+    { "name": "Daging", "harga_dasar": 5, "harga": 5 }
+  ],
+  "recipes": [
+    {
+      "name": "Nasi goreng",
+      "required": [
+        { "bahan": "Nasi", "jumlah": 1 },
+        { "bahan": "Telur", "jumlah": 1 }
+      ],
+      "count": 1,
+      "harga": 10
+    },
+    {
+      "name": "Sate",
+      "required": [
+        { "bahan": "Daging", "jumlah": 2 },
+        { "bahan": "Nasi", "jumlah": 1 }
+      ],
+      "count": 1,
+      "harga": 15
+    }
+  ],
+  "kebutuhan": [
+    { "name": "Sepatu", "type": "P", "harga": 2, "kebahagiaan": 1 },
+    { "name": "Buku", "type": "P", "harga": 2, "kebahagiaan": 1 },
+    { "name": "Jam tangan", "type": "T", "harga": 6, "kebahagiaan": 5 },
+    { "name": "Sepeda", "type": "S", "harga": 4, "kebahagiaan": 3 }
+  ],
+  "finansial": [
+    { "name": "Travelling", "harga": 30, "kebahagiaan": 28 },
+    { "name": "Rumah", "harga": 35, "kebahagiaan": 35 },
+    { "name": "Tv dan sofa", "harga": 25, "kebahagiaan": 20 },
+    { "name": "Kebun", "harga": 28, "kebahagiaan": 25 },
+    { "name": "Mobil", "harga": 32, "kebahagiaan": 32 }
+  ],
+  "kerjalepas": [
+    { "name": "Kerja Lepas", "harga": 1 }
+  ],
+  "pinjaman": [
+    { "name": "Pinjaman", "harga": 10, "kebahagiaan": -15 },
+    { "name": "Bayar Pinjaman", "harga": -10, "kebahagiaan": 0 }
+  ],
+  "asuransi": [
+    { "name": "beli asuransi", "harga": 1, "kondisi": false }
+  ],
+  "resiko": [
+    { "name": "Wisuda kelulusan", "biaya": 6, "warna": "hijau" },
+    { "name": "Kecelakaan", "biaya": 3, "warna": "merah" },
+    { "name": "Sakit", "biaya": 2, "warna": "pink" },
+    { "name": "Menang undian", "biaya": 5, "warna": "kuning" }
+  ],
+  "risk_sequence": [
+    "Wisuda kelulusan",
+    "Kecelakaan",
+    "Sakit",
+    "Menang undian"
+  ],
+  "peduli_donasi": [
+    { "name": "donasi juara 1", "kebahagiaan": 7 },
+    { "name": "donasi juara 2", "kebahagiaan": 5 },
+    { "name": "donasi juara 3", "kebahagiaan": 2 }
+  ],
+  "dana_pensiun": [
+    { "name": "pensiun juara 1", "kebahagiaan": 5 },
+    { "name": "pensiun juara 2", "kebahagiaan": 3 },
+    { "name": "pensiun juara 3", "kebahagiaan": 1 }
+  ],
+  "players": [
+    {
+      "name": "Auto A",
+      "uang": 1000,
+      "tabungan": 200,
+      "misi_T": 0,
+      "inventory": {
+        "Nasi": 10,
+        "Sayur": 10,
+        "Tahu": 10,
+        "Telur": 10,
+        "Daging": 10,
+        "Emas": 2,
+        "Pinjaman": 0
+      },
+      "record": {
+        "Sepatu": 0,
+        "Tepak makan siang": 0,
+        "Buku": 0,
+        "Baju": 0,
+        "Jam tangan": 0,
+        "Komedi putar": 0,
+        "Game PSP": 0,
+        "Boneka": 0,
+        "Sepeda": 0,
+        "Tepak pensil": 0,
+        "Tablet": 0,
+        "Ransel": 0,
+        "Travelling": 0,
+        "Rumah": 0,
+        "Tv dan sofa": 0,
+        "Kebun": 0,
+        "Mobil": 0,
+        "Kerja lepas": 0,
+        "kartu hijau": 0,
+        "kartu merah": 0,
+        "kartu pink": 0,
+        "kartu kuning": 0,
+        "donasi juara 1": 0,
+        "donasi juara 2": 0,
+        "donasi juara 3": 0,
+        "total donasi": 0,
+        "pensiun juara 1": 0,
+        "pensiun juara 2": 0,
+        "pensiun juara 3": 0
+      },
+      "baked_goods": [],
+      "asuransi": [
+        { "name": "beli asuransi", "harga": 1, "kondisi": false }
+      ]
+    },
+    {
+      "name": "Auto B",
+      "uang": 1000,
+      "tabungan": 200,
+      "misi_T": 0,
+      "inventory": {
+        "Nasi": 10,
+        "Sayur": 10,
+        "Tahu": 10,
+        "Telur": 10,
+        "Daging": 10,
+        "Emas": 2,
+        "Pinjaman": 0
+      },
+      "record": {
+        "Sepatu": 0,
+        "Tepak makan siang": 0,
+        "Buku": 0,
+        "Baju": 0,
+        "Jam tangan": 0,
+        "Komedi putar": 0,
+        "Game PSP": 0,
+        "Boneka": 0,
+        "Sepeda": 0,
+        "Tepak pensil": 0,
+        "Tablet": 0,
+        "Ransel": 0,
+        "Travelling": 0,
+        "Rumah": 0,
+        "Tv dan sofa": 0,
+        "Kebun": 0,
+        "Mobil": 0,
+        "Kerja lepas": 0,
+        "kartu hijau": 0,
+        "kartu merah": 0,
+        "kartu pink": 0,
+        "kartu kuning": 0,
+        "donasi juara 1": 0,
+        "donasi juara 2": 0,
+        "donasi juara 3": 0,
+        "total donasi": 0,
+        "pensiun juara 1": 0,
+        "pensiun juara 2": 0,
+        "pensiun juara 3": 0
+      },
+      "baked_goods": [],
+      "asuransi": [
+        { "name": "beli asuransi", "harga": 1, "kondisi": false }
+      ]
+    },
+    {
+      "name": "Auto C",
+      "uang": 1000,
+      "tabungan": 200,
+      "misi_T": 0,
+      "inventory": {
+        "Nasi": 10,
+        "Sayur": 10,
+        "Tahu": 10,
+        "Telur": 10,
+        "Daging": 10,
+        "Emas": 2,
+        "Pinjaman": 0
+      },
+      "record": {
+        "Sepatu": 0,
+        "Tepak makan siang": 0,
+        "Buku": 0,
+        "Baju": 0,
+        "Jam tangan": 0,
+        "Komedi putar": 0,
+        "Game PSP": 0,
+        "Boneka": 0,
+        "Sepeda": 0,
+        "Tepak pensil": 0,
+        "Tablet": 0,
+        "Ransel": 0,
+        "Travelling": 0,
+        "Rumah": 0,
+        "Tv dan sofa": 0,
+        "Kebun": 0,
+        "Mobil": 0,
+        "Kerja lepas": 0,
+        "kartu hijau": 0,
+        "kartu merah": 0,
+        "kartu pink": 0,
+        "kartu kuning": 0,
+        "donasi juara 1": 0,
+        "donasi juara 2": 0,
+        "donasi juara 3": 0,
+        "total donasi": 0,
+        "pensiun juara 1": 0,
+        "pensiun juara 2": 0,
+        "pensiun juara 3": 0
+      },
+      "baked_goods": [],
+      "asuransi": [
+        { "name": "beli asuransi", "harga": 1, "kondisi": false }
+      ]
+    },
+    {
+      "name": "Auto D",
+      "uang": 1000,
+      "tabungan": 200,
+      "misi_T": 0,
+      "inventory": {
+        "Nasi": 10,
+        "Sayur": 10,
+        "Tahu": 10,
+        "Telur": 10,
+        "Daging": 10,
+        "Emas": 2,
+        "Pinjaman": 0
+      },
+      "record": {
+        "Sepatu": 0,
+        "Tepak makan siang": 0,
+        "Buku": 0,
+        "Baju": 0,
+        "Jam tangan": 0,
+        "Komedi putar": 0,
+        "Game PSP": 0,
+        "Boneka": 0,
+        "Sepeda": 0,
+        "Tepak pensil": 0,
+        "Tablet": 0,
+        "Ransel": 0,
+        "Travelling": 0,
+        "Rumah": 0,
+        "Tv dan sofa": 0,
+        "Kebun": 0,
+        "Mobil": 0,
+        "Kerja lepas": 0,
+        "kartu hijau": 0,
+        "kartu merah": 0,
+        "kartu pink": 0,
+        "kartu kuning": 0,
+        "donasi juara 1": 0,
+        "donasi juara 2": 0,
+        "donasi juara 3": 0,
+        "total donasi": 0,
+        "pensiun juara 1": 0,
+        "pensiun juara 2": 0,
+        "pensiun juara 3": 0
+      },
+      "baked_goods": [],
+      "asuransi": [
+        { "name": "beli asuransi", "harga": 1, "kondisi": false }
+      ]
+    }
+  ]
+}

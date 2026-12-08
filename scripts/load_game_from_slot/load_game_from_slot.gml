@@ -10,6 +10,25 @@ function load_game_from_slot(_slot) {
         global.match_logs = []; // fallback buat save file lama yang belum ada match_logs
     }
 
+	if (variable_struct_exists(_data, "session_id")) {
+        global.session_id = _data.session_id;
+    } else {
+        global.session_id = "legacy_" + string(date_current_datetime());
+    }
+
+	if (variable_struct_exists(_data, "turn_index")) {
+        global.turn_index = _data.turn_index;
+    } else {
+        global.turn_index = array_length(global.match_logs);
+    }
+
+	if (variable_struct_exists(_data, "match_events")) {
+        global.match_events = _data.match_events;
+    } else {
+        global.match_events = array_create(0);
+    }
+
+	global.action_context = undefined;
 
     // --- Kembalikan data global ---
     global.day             = _data.day;
@@ -21,7 +40,27 @@ function load_game_from_slot(_slot) {
 	global.rekap		   = _data.rekap;
 	global.endgame         = _data.endgame;
 	global.nama_kelompok   = _data.nama_kelompok;
-	
+
+	// --- Status Pemain/NPC (array) ---
+	if (variable_struct_exists(_data, "player_is_bot")) {
+	    global.player_is_bot = _data.player_is_bot;
+	    global.bot_count = variable_struct_exists(_data, "bot_count") ? _data.bot_count : 0;
+	} else {
+	    global.player_is_bot = [false, false, false, false];
+	    global.bot_count = 0;
+	}
+
+	// --- Setup papan (5 slot x 3 tipe) ---
+	if (variable_struct_exists(_data, "board_slots") && variable_struct_exists(_data, "board_setup_done")) {
+	    global.board_slots = _data.board_slots;
+	    global.board_slot_indices = variable_struct_exists(_data, "board_slot_indices") ? _data.board_slot_indices : {};
+	    global.board_setup_done = _data.board_setup_done;
+	} else {
+	    global.board_slots = undefined;
+	    global.board_slot_indices = undefined;
+	    global.board_setup_done = false;
+	}
+
     var nama = global.player;
 
     for (var p = 0; p < array_length(_data.players); p++) {

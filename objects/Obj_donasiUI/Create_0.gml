@@ -21,3 +21,6 @@ y_donasi = 180;
 x_donasi_lebar = 200;
 y_donasi_lebar = 60;
 x_donasi_posisi = x_donasi - (x_donasi_lebar/2);
+
+// Mode campuran: ada bot dan ada pemain manusia -> UI khusus input donasi saja
+mixed_mode = scr_donasi_has_bot() && scr_donasi_has_human();

@@ -3,7 +3,14 @@ if (global.tampilan == 0) {
     Obj_ResikoUI.visible = false;
 	Obj_InvestasiUI.visible = false;
 	Obj_donasiUI.visible = false;
-	Obj_prolog.visible = true;
+	// Prolog/dialog narasi hanya untuk pemain manual, jangan blokir giliran bot
+	var _cp_is_bot = false;
+	if (variable_global_exists("player_is_bot") && is_array(global.player_is_bot)){
+	    if (global.current_player >= 0 && global.current_player < array_length(global.player_is_bot)){
+	        _cp_is_bot = global.player_is_bot[global.current_player];
+	    }
+	}
+	Obj_prolog.visible = !_cp_is_bot;
 	Obj_rekap.visible = false;
 	Obj_story.visible = false;
 }
@@ -19,7 +26,12 @@ if (global.tampilan == 1) {
 if (global.tampilan == 2){
 	Obj_UI.visible = false;
 	Obj_ResikoUI.visible = false;
-	Obj_InvestasiUI.visible = true;
+	// sembunyikan UI investasi saat ringkasan bot investasi tampil (biar ringkasan kelihatan)
+	var _hide_investasi = false;
+	if (variable_global_exists("bot_summary_active") && global.bot_summary_active){
+	    if (variable_global_exists("bot_summary_mode") && global.bot_summary_mode == "investasi") _hide_investasi = true;
+	}
+	Obj_InvestasiUI.visible = !_hide_investasi;
 	Obj_donasiUI.visible = false;
 	Obj_prolog.visible = false;
 	Obj_rekap.visible = false;
@@ -76,6 +88,9 @@ for (var i = 0; i < array_length(global.bahan_baku); i++){
 if (keyboard_check_pressed(ord("Q"))){
 	global.testing = !global.testing
 }
+
+// ====== Bot rule-based baseline ======
+scr_bot_policy_step();
 
 if (tampilkan_misi)
 {

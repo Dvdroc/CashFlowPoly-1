@@ -16,6 +16,8 @@ if (!panel_open) {
 
 // --- Kalau panel TERBUKA, jalankan logic seperti biasa ---
 
+save_menu_layout();
+
 if (message_timer > 0) message_timer--;
 
 if (_mouse_pressed && point_in_rectangle(mouse_gui_x, mouse_gui_y, close_x, close_y, close_x + close_btn_size, close_y + close_btn_size)) {
@@ -43,7 +45,9 @@ if (!show_confirm) {
 	        menu_mode = "load";
 	    } else if (point_in_rectangle(mouse_gui_x, mouse_gui_y, _tab_end_x1, _tab_y1, _tab_end_x2, _tab_y2)) {
 	        menu_mode = "end";
+			
 	    }
+	    save_menu_layout();
 	}
 
     if (menu_mode != "end") {
@@ -113,21 +117,32 @@ if (!show_confirm) {
     var _btn_y1 = _box_y + 90;
     var _btn_y2 = _box_y + 125;
 
-    if (_mouse_pressed) {
-	    if (point_in_rectangle(mouse_gui_x, mouse_gui_y, _yes_x1, _btn_y1, _yes_x2, _btn_y2)) {
+    var _confirm_yes = (_mouse_pressed && point_in_rectangle(mouse_gui_x, mouse_gui_y, _yes_x1, _btn_y1, _yes_x2, _btn_y2)) || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(ord("Y"));
+    if (_confirm_yes || _mouse_pressed) {
+	    if (_confirm_yes) {
 	        if (menu_mode == "save") {
 	            save_game_to_slot(confirm_slot);
 				cache_valid = false;
 	        } else if (menu_mode == "load") {
 	            load_game_from_slot(confirm_slot);
-	        } else if (menu_mode == "end") {
+	        } else if (menu_mode == "end" || confirm_slot == -99) {
 	            global.endgame = true;
 	            panel_open = false;
+
+	            // bersihkan state bot/board agar layar akhir tidak tertahan
 	            global.uiblocking = false;
+	            global.bot_summary_active = false;
+	            global.bot_summary_mode = "turn";
+	            global.board_ui_active = false;
+	            global.board_refill_mode = false;
+	            global.board_refill_pending = false;
+	            global.board_refill_then = "";
+
 				room_restart()
+				
 	        }
 	        show_confirm = false;
-	    } else if (point_in_rectangle(mouse_gui_x, mouse_gui_y, _no_x1, _btn_y1, _no_x2, _btn_y2)) {
+	    } else if (point_in_rectangle(mouse_gui_x, mouse_gui_y, _no_x1, _btn_y1, _no_x2, _btn_y2) || keyboard_check_pressed(ord("N"))) {
 	        show_confirm = false;
 	    }
 	}

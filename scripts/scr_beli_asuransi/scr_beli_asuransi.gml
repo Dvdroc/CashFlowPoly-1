@@ -16,12 +16,15 @@ function scr_beli_asuransi(asuransi){
 			global.asuransi[asuransi] = asuran;
 			
 			show_debug_message("Asuransi berhasil dibeli");
+			return true;
 			
 		} else {
 			show_debug_message("Uang tidak cukup");
+			return false;
 		}
 		
 	} else {
 		show_debug_message("Asuransi sudah dimiliki");
+		return false;
 	}
 }

@@ -28,35 +28,120 @@ if(visible){
 
 				if kartu.warna == warna
 				{
-					if mouse_check_button_pressed(mb_left)
+					if (mouse_check_button_pressed(mb_left) && !(variable_global_exists("risk_settle_active") && global.risk_settle_active))
 					{
 						if point_in_rectangle(mx,my,box_x+5,y,box_x+box_w-5,y+card_h)
 						{
-							if(kartu.warna == "hijau"){
-								if (scr_hijau(i)){
-									global.Uang -= kartu.biaya;
-									global.record[? "kartu hijau"] += 1
-								}
-							}else if(kartu.warna == "merah"){
-								scr_merah(i);
-								global.record[? "kartu merah"] += 1
-							}else if(kartu.warna == "pink"){
-								global.record[? "kartu pink"] += 1
-								scr_pink(i);
-							}else if(kartu.warna == "kuning"){
-								global.record[? "kartu kuning"] += 1
-								scr_kuning(i);
+							var _is_bot = false;
+							if (variable_global_exists("player_is_bot") && is_array(global.player_is_bot)){
+							    if (global.current_player >= 0 && global.current_player < array_length(global.player_is_bot)){
+							        _is_bot = global.player_is_bot[global.current_player];
+							    }
 							}
-							if(kartu.warna != "kuning"){
-								global.tampilan = 0;
-								if(global.activity_points <= 0){
-									if (global.current_player < 3) global.activity_points = 2;
-									scr_next_player();
-								}else{
-									scr_save_player();
-								}
-								room_restart()
+
+							var _cp = global.current_player;
+							var _payers = []; // {player, amount}
+
+							if (kartu.warna == "hijau"){
+							    var _cost = variable_struct_exists(kartu, "biaya") ? kartu.biaya : 0;
+							    var _use_ins = false;
+							    if (global.asuransi[0].kondisi){
+							        if (_is_bot) _use_ins = scr_bot_wants_insurance(_cost);
+							        else _use_ins = show_question("Gunakan kartu asuransi?");
+							    }
+							    if (_use_ins){
+							        global.asuransi[0].kondisi = false;
+							        if (_is_bot) scr_bot_log("Risiko: " + kartu.name + " (ditangkal asuransi)");
+							    } else {
+							        if (_is_bot) scr_bot_log("Risiko: " + kartu.name + " (-" + string(_cost) + ")");
+							        array_push(_payers, { player: _cp, amount: _cost });
+							    }
+							    global.record[? "kartu hijau"] += 1;
 							}
+							else if (kartu.warna == "merah"){
+							    var _cost2 = variable_struct_exists(kartu, "biaya") ? kartu.biaya : 0;
+							    var _used_names = "";
+							    for (var p = 0; p < array_length(global.player_data); p++){
+							        var _aktif = (p == _cp);
+							        var _asur = _aktif ? global.asuransi[0] : global.player_data[p].asuransi[0];
+							        var _use_ins2 = false;
+							        // Tanya pakai asuransi dulu (walau uang kurang), baru nanti
+							        // kalau menolak / tidak punya asuransi -> buka player kekurangan uang
+							        if (_asur.kondisi){
+							            if (global.player_is_bot[p]){
+							                // pemain bot: putuskan sendiri
+							                _use_ins2 = true;
+							            } else {
+							                // pemain manusia yang kena kartu merah memilih sendiri
+							                _use_ins2 = show_question(global.player[p] + ": gunakan kartu asuransi?");
+							            }
+							        }
+							        if (_use_ins2){
+							            _asur.kondisi = false;
+							            if (string_length(_used_names) > 0) _used_names += ", ";
+							            _used_names += global.player[p];
+							        } else {
+							            array_push(_payers, { player: p, amount: _cost2 });
+							        }
+							    }
+							    global.record[? "kartu merah"] += 1;
+							    if (_is_bot){
+							        scr_bot_log("Risiko: " + kartu.name + " (-" + string(_cost2) + " semua pemain)");
+							        if (string_length(_used_names) > 0) scr_bot_log("Kartu merah - pakai asuransi: " + _used_names);
+							        else scr_bot_log("Kartu merah - tidak ada yang pakai asuransi");
+							    }
+							}
+							else if (kartu.warna == "pink"){
+							    global.record[? "kartu pink"] += 1;
+							    scr_pink(i);
+							    if (_is_bot) scr_bot_log("Risiko: " + kartu.name + " (efek bahan)");
+							}
+							else if (kartu.warna == "kuning"){
+							    global.record[? "kartu kuning"] += 1;
+							    if (_is_bot){
+							        scr_bot_policy_kuning(i);
+							        if (global.tampilan == 2){
+							            exit; // sesi Investasi Emas dijalankan bot pada step berikutnya
+							        }
+							        scr_bot_after_risk();
+							    } else {
+							        // manusia: kalau ini aksi terakhir & ada slot board kosong, tampilkan refill setelah risiko
+							        if (global.board_refill_pending && global.activity_points <= 0){
+							            global.board_refill_mode = true;
+							            global.board_refill_then = "continue";
+							        }
+							        scr_kuning(i); // sudah menangani lanjut giliran + restart
+							    }
+							    exit;
+							}
+
+							// Kartu hijau/merah/pink: bayar / cek kekurangan uang (semua pemain)
+							var _settle_pending = scr_risk_pay_players(_payers);
+							if (_settle_pending){
+							    global.risk_settle_owner_is_bot = _is_bot;
+							    global.uiblocking = false;
+							    mode_ui = 2; // buka opsi "Player Kekurangan Uang" yang sudah ada
+							    exit;
+							}
+
+							if (_is_bot){
+							    scr_bot_after_risk();
+							} else {
+							    global.tampilan = 0;
+							    // manusia: tampilkan refill board di akhir giliran bila ada slot kosong
+							    if (global.board_refill_pending && global.activity_points <= 0){
+							        global.board_refill_mode = true;
+							        global.board_refill_then = "continue";
+							    }
+							    if (global.activity_points <= 0){
+							        if (global.current_player < 3) global.activity_points = 2;
+							        scr_next_player();
+							    } else {
+							        scr_save_player();
+							    }
+							    room_restart();
+							}
+
 							show_debug_message("Kartu dipilih: " + kartu.name);
 
 							if variable_struct_exists(kartu,"biaya")
@@ -136,12 +221,20 @@ if(visible){
 			var r = player_list_rect[i];
 
 			if (point_in_rectangle(mx, my, r.x1, r.y1, r.x2, r.y2)){
-				player_list_hover = i;
+				// Pemain bot tidak bisa diklik
+				var _is_bot_player = false;
+				if (variable_global_exists("player_is_bot") && is_array(global.player_is_bot)){
+				    if (i >= 0 && i < array_length(global.player_is_bot)) _is_bot_player = global.player_is_bot[i];
+				}
 
-				if (mouse_check_button_pressed(mb_left)){
-					player_terpilih = i;
-					show_debug_message("Player dipilih: " + player_kurang_list[i]);
-					mode_ui = 3;
+				if (!_is_bot_player){
+					player_list_hover = i;
+
+					if (mouse_check_button_pressed(mb_left)){
+						player_terpilih = i;
+						show_debug_message("Player dipilih: " + player_kurang_list[i]);
+						mode_ui = 3;
+					}
 				}
 			}
 		}
@@ -190,7 +283,18 @@ if(visible){
 			player_action_hover = 4;
 			if (mouse_check_button_pressed(mb_left)){
 				show_debug_message("Menu ditutup");
-				mode_ui = 0; // tutup semua panel
+				if (variable_global_exists("risk_settle_active") && global.risk_settle_active){
+					// Tombol Tutup = pengecekan: baru bisa ditutup kalau uang sudah cukup
+					if (scr_risk_settle_ready()){
+						mode_ui = 0;
+						scr_risk_settle_finish();
+						exit;
+					} else {
+						show_debug_message("Tutup ditahan: uang masih kurang");
+					}
+				} else {
+					mode_ui = 0;
+				}
 			}
 		}
 	}

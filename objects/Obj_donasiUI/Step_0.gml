@@ -1,8 +1,136 @@
 if (visible)
 {
-	if(global.uiblocking) exit;
+	// mode pensiun/akhir game tetap diproses walau ada UI yang memblokir
+	if (global.uiblocking && !(global.tanggal > 25 || global.endgame == true)) exit;
     var mx = device_mouse_x_to_gui(0);
     var my = device_mouse_y_to_gui(0);
+
+    //=========================================
+    // MODE PENSIUN: juara dana pensiun otomatis (hanya kalau ada bot)
+    //=========================================
+    if ((global.tanggal > 25 || global.endgame == true) && scr_donasi_has_bot() && !(variable_global_exists("pensiun_done") && global.pensiun_done))
+    {
+        global.pensiun_done = true;
+        global.rekap = true;
+        global.uiblocking = false;
+        global.board_ui_active = false;
+        global.board_refill_mode = false;
+
+        scr_save_player();
+
+        var _juara_pensiun = scr_pensiun_auto_rank();
+        scr_pensiun(_juara_pensiun, pemain_list);
+
+        // Ringkasan hasil dana pensiun (siapa juaranya)
+        global.bot_summary_lines = [];
+        for (var _p = 0; _p < array_length(pemain_list); _p++){
+            var _total = scr_pensiun_total(_p);
+            var _rank = _juara_pensiun[_p];
+            var _line = pemain_list[_p] + ": total " + string(_total) + " koin";
+            if (_rank >= 1 && _rank <= 3) _line += " -> Juara " + string(_rank);
+            else _line += " -> tidak juara";
+            array_push(global.bot_summary_lines, _line);
+        }
+        global.bot_summary_mode = "pensiun";
+        global.bot_summary_active = true;
+        global.uiblocking = true;
+        global.bot_act_at = current_time + 600;
+
+        // sembunyikan layar pensiun, tampilkan ringkasan dulu
+        global.tampilan = 0;
+        exit;
+    }
+
+    //=========================================
+    // MODE CAMPURAN (player + bot): input donasi saja, juara otomatis
+    //=========================================
+    if (mixed_mode)
+    {
+        var _lay = scr_donasi_mixed_layout();
+        var _cols = _lay.cols;
+
+        // Klik kolom pemain manusia untuk mulai input (bot tidak bisa diklik)
+        if (mouse_check_button_pressed(mb_left))
+        {
+            for (var p = 0; p < array_length(pemain_list); p++)
+            {
+                if (global.player_is_bot[p]) continue;
+                var _r = _cols[p];
+                if (point_in_rectangle(mx, my, _r.x1, _r.y1, _r.x2, _r.y2))
+                {
+                    input_player = p;
+                    input_active = true;
+                    keyboard_string = (donasi[p] == -1) ? "" : string(donasi[p]);
+                    input_text = keyboard_string;
+                    break;
+                }
+            }
+        }
+
+        // Input donasi (hanya untuk pemain manusia)
+        if (input_active && input_player >= 0 && !global.player_is_bot[input_player])
+        {
+            input_text = keyboard_string;
+
+            var clean = "";
+            for (var i = 1; i <= string_length(input_text); i++)
+            {
+                var c = string_char_at(input_text, i);
+                if (c >= "0" && c <= "9") clean += c;
+            }
+            input_text = clean;
+
+            if (keyboard_check_pressed(vk_enter))
+            {
+                if (input_text != "")
+                {
+                    donasi[input_player] = real(input_text);
+                    keyboard_string = "";
+                    input_text = "";
+
+                    // pindah ke pemain manusia berikutnya yang belum diisi
+                    var _next = -1;
+                    for (var q = 0; q < array_length(pemain_list); q++)
+                    {
+                        if (!global.player_is_bot[q] && donasi[q] == -1)
+                        {
+                            _next = q;
+                            break;
+                        }
+                    }
+
+                    if (_next >= 0)
+                    {
+                        input_player = _next;
+                        input_active = true;
+                        keyboard_string = "";
+                    }
+                    else
+                    {
+                        input_player = -1;
+                        input_active = false;
+                    }
+                }
+            }
+        }
+
+        // Selesai kalau semua (bot sudah otomatis) sudah terisi
+        var _semua = true;
+        for (var i = 0; i < array_length(donasi); i++)
+        {
+            if (donasi[i] == -1) { _semua = false; break; }
+        }
+
+        if (_semua)
+        {
+            var _j = scr_donasi_auto_rank(donasi);
+            scr_donasi(_j, pemain_list, donasi);
+            scr_bot_show_donasi_summary(_j, donasi);
+            global.tampilan = 0;
+        }
+
+        exit;
+    }
 
     //=========================================
     // PILIH JUARA
@@ -114,23 +242,31 @@ if (visible)
                 //---------------------------------
                 // Semua selesai
                 //---------------------------------
-                if (semua_donasi && j1 && j2 && j3)
+                var _has_bot = scr_donasi_has_bot();
+                if (semua_donasi && (_has_bot || (j1 && j2 && j3)))
                 {
-                    scr_donasi(juara, pemain_list, donasi);
+                    var _juara_final = _has_bot ? scr_donasi_auto_rank(donasi) : juara;
+
+                    scr_donasi(_juara_final, pemain_list, donasi);
 
                     global.tampilan = 0;
-                    global.activity_points = 0;
 
-                    room_restart();
+                    if (_has_bot){
+                        // tampilkan ringkasan input donasi bot, tunggu klik untuk lanjut
+                        scr_bot_show_donasi_summary(_juara_final, donasi);
+                    } else {
+                        global.activity_points = 0;
+                        room_restart();
+                    }
                 }
             }
         }
     }
 
     //=========================================
-    // MODE PENSIUN
+    // MODE PENSIUN (manual, kalau tidak ada bot)
     //=========================================
-    if (global.tanggal > 25 || global.endgame == true)
+    if ((global.tanggal > 25 || global.endgame == true) && !scr_donasi_has_bot())
     {
         var j1 = false;
         var j2 = false;
@@ -145,10 +281,12 @@ if (visible)
 
         if (j1 && j2 && j3)
         {
+            global.pensiun_done = true;
+            global.rekap = true;
             scr_pensiun(juara, pemain_list);
-
             global.activity_points = 0;
             room_restart();
         }
     }
+
 }

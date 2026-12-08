@@ -6,8 +6,7 @@ function scr_kuning(kartu){
 		global.player_sebelumnya = global.current_player;
 		global.tampilan = 2
 		scr_save_player()
-		global.current_player = 0;
-		scr_load_player()
+		scr_investasi_begin();
 	}
 	else if(name == "Menang undian") global.Uang += card.biaya
 	else if(name == "Ulang tahun"){

@@ -65,51 +65,128 @@ if(visible){
 
 if(go == true ){
 
+	    scr_action_begin();
+
+	    var _action_done = false;
+	    var _action_type = "";
+	    var _action_param = {};
+	    var _action_success = false;
+
 	    // ===== SLOT ATAS =====
 	    if (pilih_aktivitas == 0 && menu_selected >= 0){
-	        if (_scr_jual_makanan(menu_selected)){
+	        _action_type = "jual_makanan";
+	        _action_param = {
+	            recipe: global.recipes[menu_selected].name,
+	            index: menu_selected,
+	            harga: global.recipes[menu_selected].harga
+	        };
+	        _action_success = _scr_jual_makanan(menu_selected);
+	        if (_action_success){
 	            global.Uang += global.recipes[menu_selected].harga;
+	            if (scr_board_consume("resep", global.recipes[menu_selected].name)){
+	                global.board_refill_then = (global.mode == "mahir") ? "risk" : "continue";
+	            }
 				if(global.mode == "mahir"){
 					global.tampilan = 1;
 				}
 	        }
+	        _action_done = true;
 	    }
 
 	    if (pilih_aktivitas == 1 && menu_selected >= 0){
-	        if (_scr_beli_bahan(menu_selected)){
+	        _action_type = "beli_bahan";
+	        _action_param = {
+	            item: global.bahan_baku[menu_selected].name,
+	            index: menu_selected,
+	            harga: global.bahan_baku[menu_selected].harga
+	        };
+	        _action_success = _scr_beli_bahan(menu_selected);
+	        if (_action_success){
 	            global.Uang -= global.bahan_baku[menu_selected].harga;
+	            if (scr_board_consume("bahan", global.bahan_baku[menu_selected].name)) global.board_refill_then = "continue";
 	        }
+	        _action_done = true;
 	    }
 
 	    if(pilih_aktivitas == 2 && menu_selected >= 0){
+	        _action_type = "kerja_lepas";
+	        _action_param = {nama: "Kerja Lepas", upah: 1};
 	        global.Uang += 1;
 			global.record[? "Kerja lepas"] += 1
+	        _action_success = true;
+	        _action_done = true;
 	    }
 
 	    if (pilih_aktivitas == 3 && menu_selected >= 0){
-	        if (_scr_beli_kebutuhan(menu_selected)){
+	        _action_type = "beli_kebutuhan";
+	        _action_param = {
+	            item: global.kebutuhan[menu_selected].name,
+	            index: menu_selected,
+	            harga: global.kebutuhan[menu_selected].harga
+	        };
+	        _action_success = _scr_beli_kebutuhan(menu_selected);
+	        if (_action_success){
 	            global.Uang -= global.kebutuhan[menu_selected].harga;
+	            if (scr_board_consume("kebutuhan", global.kebutuhan[menu_selected].name)) global.board_refill_then = "continue";
 	        }
+	        _action_done = true;
 	    }
 
 	    if (pilih_aktivitas == 4 && menu_selected >= 0){
 	        if(!(aktivitas_selected == 4 && aktivitas_selected2 == 4)){
-	            if (_scr_finansial(menu_selected)){
+	            _action_type = "finansial";
+	            _action_param = {
+	                item: global.Finansial[menu_selected].name,
+	                index: menu_selected,
+	                harga: global.Finansial[menu_selected].harga
+	            };
+	            _action_success = _scr_finansial(menu_selected);
+	            if (_action_success){
 	                global.tabungan -= global.Finansial[menu_selected].harga;
 	            }
+	            _action_done = true;
 	        }
 	    }
 		if(global.mode == "mahir"){
 		    if (pilih_aktivitas == 5 && menu_selected >= 0){
-		        if (_scr_pinjaman(menu_selected)){
+		        _action_type = "pinjaman";
+		        _action_param = {
+		            item: global.pinjamanan[menu_selected].name,
+		            index: menu_selected,
+		            harga: global.pinjamanan[menu_selected].harga
+		        };
+		        _action_success = _scr_pinjaman(menu_selected);
+		        if (_action_success){
 		            global.Uang += global.pinjamanan[menu_selected].harga;
 		        }
+		        _action_done = true;
 		    }
 			 if (pilih_aktivitas == 6 && menu_selected >= 0){
-		        scr_beli_asuransi(menu_selected)
+		        _action_type = "beli_asuransi";
+		        _action_param = {
+		            item: global.asuransi[menu_selected].name,
+		            index: menu_selected,
+		            harga: global.asuransi[menu_selected].harga
+		        };
+		        _action_success = scr_beli_asuransi(menu_selected);
+		        _action_done = true;
 		    }
 		}
+
+		if (_action_done) {
+		    scr_action_end(_action_type, _action_param, _action_success);
+		} else {
+		    scr_action_cancel();
+		}
+
 		global.activity_points -= 1;
+
+		// Board refill ditampilkan di akhir giliran (bukan di aksi pertama),
+		// kecuali jual masakan mahir (ditangani setelah kartu risiko)
+		if (global.board_refill_pending && global.activity_points <= 0 && !((pilih_aktivitas == 0 && menu_selected >= 0) && global.mode == "mahir")){
+			global.board_refill_mode = true;
+		}
+
 		if(((pilih_aktivitas == 0 && menu_selected >= 0)) && global.mode == "mahir"){
 			scr_save_player();
 		}else if(global.activity_points <= 0){

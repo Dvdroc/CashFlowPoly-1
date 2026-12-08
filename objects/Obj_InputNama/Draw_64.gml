@@ -30,6 +30,22 @@ for (var i = 0; i < array_length(field_rect); i++){
 	draw_set_valign(fa_middle);
 	draw_text(r.x1 + 10, (r.y1+r.y2)/2, teks_tampil);
 	draw_set_valign(fa_top);
+
+	// ====== Switch Pemain/NPC ======
+	var sr = bot_switch_rect[i];
+	var is_bot = player_is_bot[i];
+
+	var warna_switch = is_bot ? make_color_rgb(255,170,90) : make_color_rgb(120,200,120);
+	draw_set_color(warna_switch);
+	draw_rectangle(sr.x1, sr.y1, sr.x2, sr.y2, false);
+	draw_set_color(c_black);
+	draw_rectangle(sr.x1, sr.y1, sr.x2, sr.y2, true);
+
+	draw_set_halign(fa_center);
+	draw_set_valign(fa_middle);
+	draw_text((sr.x1+sr.x2)/2, (sr.y1+sr.y2)/2, is_bot ? "NPC" : "Pemain");
+	draw_set_halign(fa_left);
+	draw_set_valign(fa_top);
 }
 
 // ====== Field nama kelompok ======

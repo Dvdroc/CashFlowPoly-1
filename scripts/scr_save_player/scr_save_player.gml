@@ -27,7 +27,12 @@ function scr_save_player(){
 		    data.asuransi[i] = global.asuransi[i];
 		}
 	}
-	if(!obj_game_manager.tampilkan_misi){
+	var _mission_open = false;
+	if (instance_exists(obj_game_manager)) {
+	    _mission_open = obj_game_manager.tampilkan_misi;
+	}
+
+	if(!_mission_open){
 		//Clone inventory
 		var inv_copy = {};
 
@@ -74,9 +79,20 @@ function scr_save_player(){
 		    "misi_T": data.misi_T
 		};
 	
+		scr_ensure_log_state();
+
 		var nama = global.player
 		var index_name = nama[p]
 		var turn_data = {
+		    "session_id": global.session_id,
+		    "snapshot_index": array_length(global.match_logs),
+		    "turn_index": global.turn_index,
+		    "tanggal": global.tanggal,
+		    "day": global.day,
+		    "activity_points": global.activity_points,
+		    "tampilan": global.tampilan,
+		    "mode": global.mode,
+		    "player_index": p,
 		    "turn": global.day,
 		    "current_player": index_name,
 

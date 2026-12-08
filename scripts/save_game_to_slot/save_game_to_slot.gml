@@ -1,4 +1,6 @@
 function save_game_to_slot(_slot) {
+	scr_ensure_log_state();
+
 	var _dir = working_directory + "save/";
 	if (!directory_exists(_dir)) directory_create(_dir);
 	var _path = _dir + "slot" + string(_slot) + ".sav";
@@ -70,7 +72,15 @@ function save_game_to_slot(_slot) {
 		"rekap"				: global.rekap,
 		"endgame"			: global.endgame,
 		"nama_kelompok"		: global.nama_kelompok,
+		"player_is_bot"		: variable_global_exists("player_is_bot") ? global.player_is_bot : [false, false, false, false],
+		"bot_count"			: variable_global_exists("bot_count") ? global.bot_count : 0,
+		"board_setup_done"	: variable_global_exists("board_setup_done") ? global.board_setup_done : false,
+		"board_slots"		: variable_global_exists("board_slots") ? global.board_slots : {},
+		"board_slot_indices" : variable_global_exists("board_slot_indices") ? global.board_slot_indices : {},
+		"session_id"		: global.session_id,
+		"turn_index"		: global.turn_index,
 		"match_logs"		: global.match_logs,
+		"match_events"		: global.match_events,
 		"resiko_aktif"      : global.resiko_aktif,
 		"harga_emas"        : variable_global_exists("harga_emas") ? global.harga_emas : 5,
 		"player_sebelumnya" : variable_global_exists("player_sebelumnya") ? global.player_sebelumnya : 0,
@@ -81,5 +91,19 @@ function save_game_to_slot(_slot) {
     var _file = file_text_open_write(_path);
     file_text_write_string(_file, _json);
     file_text_close(_file);
+
+    // Metadata ringan untuk menu save/load (tanpa parse file besar)
+    var _meta_path = _dir + "slot" + string(_slot) + ".meta";
+    var _meta = {
+        room_name : save_struct.room_name,
+        save_date : save_struct.save_date,
+        mode      : save_struct.mode,
+        tanggal   : save_struct.tanggal,
+        day       : save_struct.day
+    };
+    var _mf = file_text_open_write(_meta_path);
+    file_text_write_string(_mf, json_stringify(_meta, false));
+    file_text_close(_mf);
+
 	if(_slot != 0) show_message_popup("Game disimpan di Slot " + string(_slot));
 }

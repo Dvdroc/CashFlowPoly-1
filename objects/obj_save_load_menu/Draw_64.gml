@@ -29,7 +29,6 @@ draw_set_color(c_white);
 draw_set_halign(fa_center);
 draw_set_valign(fa_middle);
 draw_text(close_x + close_btn_size/2, close_y + close_btn_size/2, "X");
-panel_h = (menu_mode == "load") ? 400 : (menu_mode == "end" ? 260 : 320);
 
 draw_set_color(menu_mode == "save" ? col_tab_active : col_tab_idle);
 draw_rectangle(panel_x, panel_y, panel_x + tab_w, panel_y + tab_h, false);

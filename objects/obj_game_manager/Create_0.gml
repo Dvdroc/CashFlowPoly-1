@@ -5,6 +5,37 @@ if (!variable_global_exists("recipes")) {
 	/// PLAYER SYSTEM
 	global.current_player = 0;
 	global.match_logs = array_create(0);
+	global.match_events = array_create(0);
+	global.session_id = "session_" + string(date_current_datetime());
+	global.turn_index = 0;
+	global.action_context = undefined;
+	// reset setup papan tiap game baru
+	global.board_setup_done = false;
+	global.pensiun_done = false;
+	global.dda_level = 2;
+	global.dda_score = 0;
+	global.dda_last_change_turn = -999;
+	global.dda_turn_checked = -1;
+	global.dda_log = [];
+	global.board_slots = undefined;
+	global.board_slot_indices = undefined;
+	global.bot_act_at = 0;
+	// ringkasan giliran bot
+	global.bot_turn_log = [];
+	global.bot_log_owner = -1;
+	global.bot_summary_active = false;
+	global.bot_summary_lines = [];
+	global.bot_summary_mode = "turn";
+	global.board_refill_mode = false;
+	global.board_refill_pending = false;
+	global.board_ui_active = false;
+	global.board_refill_then = "";
+	global.bot_pending_summary_lines = [];
+	global.bot_pending_summary_mode = "turn";
+	// settlement pembayaran risiko
+	global.risk_settle_active = false;
+	global.risk_settle_debt = [];
+	global.risk_settle_owner_is_bot = false;
 	var pcount = array_length(global.player);
 
 	global.player_data = array_create(pcount);
@@ -451,7 +482,11 @@ if(!variable_global_exists("peduli_donasi")){
 
 // obj_game_manager Create Event
 // cek jika poin sudah 0
-if (global.activity_points <= 0 && global.current_player == 0 && global.tampilan != 1) {
+var _board_busy = false;
+if (variable_global_exists("board_refill_mode") && global.board_refill_mode) _board_busy = true;
+if (variable_global_exists("board_ui_active") && global.board_ui_active) _board_busy = true;
+
+if (global.activity_points <= 0 && global.current_player == 0 && global.tampilan != 1 && !_board_busy && global.endgame != true) {
 	if (global.tampilan == 2 && global.day != "sabtu") exit;
 	global.activity_points = 2
 	if(global.day == "senin"){
@@ -483,6 +518,7 @@ if (global.activity_points <= 0 && global.current_player == 0 && global.tampilan
 			global.tampilan = 2;
 			global.tanggal += 1;
 			global.tampilan = 2;
+			scr_investasi_begin();
 			global.spr_background = Investasi
 		}
 	}else if(global.mode != "pemula" && global.day == "sabtu"){

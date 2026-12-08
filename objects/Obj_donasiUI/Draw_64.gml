@@ -5,7 +5,65 @@ var spacing = 20;
 var mx = device_mouse_x_to_gui(0);
 var my = device_mouse_y_to_gui(0);
 
+if (mixed_mode)
+{
+    var _lay = scr_donasi_mixed_layout();
+    var _cols = _lay.cols;
 
+    // background menyesuaikan isi (tidak kebesaran)
+    draw_set_color(#5E3023);
+    draw_rectangle(_lay.bx, _lay.by, _lay.bx + _lay.bw, _lay.by + _lay.bh, false);
+    draw_set_colour(c_black);
+    draw_rectangle(_lay.bx, _lay.by, _lay.bx + _lay.bw, _lay.by + _lay.bh, true);
+
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_top);
+    draw_set_color(c_white);
+    draw_text(_lay.bx + _lay.bw/2, _lay.by + 18, "Input Donasi Pemain (juara otomatis)");
+    draw_set_halign(fa_left);
+
+    for (var p = 0; p < array_length(pemain_list); p++)
+    {
+        var r = _cols[p];
+        var _is_bot = global.player_is_bot[p];
+
+        draw_set_halign(fa_center);
+        draw_set_color(c_white);
+        draw_text((r.x1 + r.x2)/2, r.y1 - 28, pemain_list[p]);
+
+        var _warna_kol = _is_bot ? make_color_rgb(120,110,100) : make_color_rgb(90,70,55);
+        if (!_is_bot && input_active && input_player == p) _warna_kol = make_color_rgb(150,105,60);
+
+        draw_set_color(_warna_kol);
+        draw_rectangle(r.x1, r.y1, r.x2, r.y2, false);
+        draw_set_colour(c_black);
+        draw_rectangle(r.x1, r.y1, r.x2, r.y2, true);
+
+        draw_set_color(c_white);
+        draw_set_valign(fa_middle);
+
+        var _txt = "";
+        if (_is_bot){
+            _txt = (donasi[p] == -1) ? "..." : string(donasi[p]);
+        } else {
+            if (input_active && input_player == p) _txt = input_text;
+            else _txt = (donasi[p] == -1) ? "" : string(donasi[p]);
+        }
+        draw_text((r.x1 + r.x2)/2, (r.y1 + r.y2)/2, _txt);
+        draw_set_valign(fa_top);
+
+        if (_is_bot){
+            draw_text((r.x1 + r.x2)/2, r.y2 + 8, "Bot (otomatis)");
+        } else {
+            if (input_active && input_player == p) draw_text((r.x1 + r.x2)/2, r.y2 + 8, "ketik lalu Enter");
+            else draw_text((r.x1 + r.x2)/2, r.y2 + 8, "klik untuk input");
+        }
+
+        draw_set_halign(fa_left);
+    }
+}
+else
+{
 for(var p=0; p<array_length(pemain_list); p++){
     var px = ui_x + p * (panel_w + spacing);
 
@@ -99,6 +157,7 @@ if (input_active)
 
     draw_set_color(c_white);
     draw_text(x_donasi_posisi + x_donasi_lebar / 2, _fy1 + 4, input_text);
+}
 }
 }
 if (global.testing)
