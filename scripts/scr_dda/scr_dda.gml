@@ -118,8 +118,8 @@ function scr_dda_update(){
 
     // Histeresis
     if (lvl == 2){
-        if (s >= 25) new_lvl = 3;
-        else if (s <= -25) new_lvl = 1;
+        if (s >= 22) new_lvl = 3;
+        else if (s <= -22) new_lvl = 1;
     } else if (lvl == 3){
         if (s < 15) new_lvl = 2;
     } else if (lvl == 1){
