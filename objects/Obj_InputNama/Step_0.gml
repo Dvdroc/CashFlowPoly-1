@@ -82,6 +82,9 @@ if (btn_mulai_hover && mouse_check_button_pressed(mb_left)){
 	global.player = nama_pemain;
 	global.nama_kelompok = nama_kelompok;
 
+	// Terapkan level awal DDA hasil adaptasi antar-permainan
+	scr_dda_apply_start_level();
+
 	// Simpan array status Pemain/NPC ke global
 	global.player_is_bot = array_create(array_length(player_is_bot));
 	var _bot_count = 0;

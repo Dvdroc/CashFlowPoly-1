@@ -21,6 +21,9 @@ if (visible)
         var _juara_pensiun = scr_pensiun_auto_rank();
         scr_pensiun(_juara_pensiun, pemain_list);
 
+        // adaptasi antar-permainan (level awal match berikutnya)
+        scr_dda_postgame_update();
+
         // Ringkasan hasil dana pensiun (siapa juaranya)
         global.bot_summary_lines = [];
         for (var _p = 0; _p < array_length(pemain_list); _p++){

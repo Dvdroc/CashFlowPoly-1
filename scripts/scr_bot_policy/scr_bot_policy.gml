@@ -195,6 +195,12 @@ function scr_bot_begin_turn_log(){
 
 function scr_bot_pick_action(){
     var _uang = global.Uang;
+
+    // DDA: peluang salah pilih (makin mudah jika pemain tertinggal)
+    if (_uang > 4 && random(1) < scr_dda_get("mistake_chance")){
+        return {type: "kerja_lepas", index: 0};
+    }
+
     var _reserve = max(6, floor(_uang * 0.30));
 
     // 1) Kebutuhan untuk misi / poin kebahagiaan (prioritas utama)
@@ -478,11 +484,11 @@ function scr_bot_donation_amount(_p){
     var uang = global.player_data[_p].uang;
     if (uang < 1) return 0;
 
-    var reserve = max(3, floor(uang * 0.3)); // cadangan uang untuk masa depan
+    var reserve = max(3, floor(uang * scr_dda_get("donation_reserve"))); // cadangan uang untuk masa depan
     var available = uang - reserve;
     if (available < 1) return 1; // tetap ikut donasi minimal
 
-    var amt = floor(available * 0.75);
+    var amt = floor(available * scr_dda_get("donation_pct"));
     if (amt < 1) amt = 1;
     if (amt > uang - 1) amt = uang - 1; // jangan sampai uang habis total
     return amt;
@@ -705,10 +711,10 @@ function scr_bot_play_investasi(){
     var _did = false;
 
     // Rule-based: beli kalau uang longgar & emas sedikit, selain itu jual kalau punya emas
-    if (global.Uang >= _harga + 2 && _emas < 2){
+    if (global.Uang >= _harga + scr_dda_get("invest_margin") && _emas < 2){
         var _qty = floor((global.Uang - 2) / _harga);
         if (_qty < 1) _qty = 1;
-        if (_qty > 2) _qty = 2;
+        if (_qty > scr_dda_get("invest_max_buy")) _qty = scr_dda_get("invest_max_buy");
 
         scr_action_begin();
         global.Uang -= _harga * _qty;
@@ -757,7 +763,7 @@ function scr_bot_wants_insurance(_biaya){
     if (!variable_global_exists("asuransi")) return false;
     if (!global.asuransi[0].kondisi) return false;
     // pakai asuransi kalau biaya cukup besar, supaya uang tidak habis
-    return (_biaya >= 4);
+    return (_biaya >= scr_dda_get("insurance_threshold"));
 }
 
 // Terapkan efek kartu merah untuk giliran bot (auto putuskan asuransi tiap pemain)
@@ -881,7 +887,7 @@ function scr_bot_resolve_risk(){
     scr_action_begin();
 
     if (_kartu.warna == "hijau"){
-        if (global.asuransi[0].kondisi && _biaya >= 4){
+        if (global.asuransi[0].kondisi && _biaya >= scr_dda_get("insurance_threshold")){
             global.asuransi[0].kondisi = false;
             scr_bot_log("Risiko: " + _kartu.name + " (ditangkal asuransi)");
         } else {
@@ -973,6 +979,9 @@ function scr_bot_policy_step(){
     if (!variable_global_exists("bot_act_at")) global.bot_act_at = 0;
     if (!variable_global_exists("bot_summary_active")) global.bot_summary_active = false;
     if (!variable_global_exists("board_ui_active")) global.board_ui_active = false;
+
+    // update DDA (sekali per turn)
+    scr_dda_update();
 
     // Board setup sedang tampil -> semua bot diam, turn berikutnya tertunda
     if (global.board_ui_active) return;

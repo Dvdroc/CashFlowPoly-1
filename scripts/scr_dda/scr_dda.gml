@@ -149,3 +149,80 @@ function scr_dda_get(_key){
 
     return 0;
 }
+
+// ====== Adaptasi antar-permainan (post-game) ======
+function scr_dda_state_save(){
+    if (!variable_global_exists("dda_carry")) global.dda_carry = 0;
+    if (!variable_global_exists("dda_history")) global.dda_history = [];
+
+    var _st = {
+        carry: global.dda_carry,
+        history: global.dda_history
+    };
+
+    var _f = file_text_open_write(working_directory + "dda_state.json");
+    if (_f != -1){
+        file_text_write_string(_f, json_stringify(_st, true));
+        file_text_close(_f);
+    }
+}
+
+function scr_dda_state_load(){
+    global.dda_carry = 0;
+    global.dda_history = [];
+
+    var _p = working_directory + "dda_state.json";
+    if (!file_exists(_p)) return;
+
+    var _f = file_text_open_read(_p);
+    var _s = "";
+    while (!file_text_eof(_f)) _s += file_text_readln(_f);
+    file_text_close(_f);
+
+    try {
+        var _st = json_parse(_s);
+        if (variable_struct_exists(_st, "carry")) {
+            global.dda_carry = clamp(_st.carry, -1, 1);
+        }
+        if (variable_struct_exists(_st, "history") && is_array(_st.history)) {
+            global.dda_history = _st.history;
+        }
+    } catch (_e) {
+        global.dda_carry = 0;
+        global.dda_history = [];
+    }
+}
+
+function scr_dda_apply_start_level(){
+    if (!variable_global_exists("dda_carry")) global.dda_carry = 0;
+
+    global.dda_level = clamp(2 + global.dda_carry, 1, 3);
+    global.dda_score = 0;
+    global.dda_last_change_turn = -999;
+    global.dda_turn_checked = -1;
+}
+
+function scr_dda_postgame_update(){
+    if (!variable_global_exists("player_is_bot") || !is_array(global.player_is_bot)) return;
+    if (!variable_global_exists("dda_history")) global.dda_history = [];
+
+    var _margin = scr_dda_compute_score(); // 0 kalau tidak campuran
+
+    array_push(global.dda_history, _margin);
+    while (array_length(global.dda_history) > 3){
+        array_delete(global.dda_history, 0, 1);
+    }
+
+    var _sum = 0;
+    for (var i = 0; i < array_length(global.dda_history); i++) _sum += global.dda_history[i];
+    var _avg = (_sum / array_length(global.dda_history));
+
+    var _carry = 0;
+    if (_avg >= 20) _carry = 1;
+    else if (_avg <= -20) _carry = -1;
+
+    global.dda_carry = _carry;
+
+    scr_dda_state_save();
+    scr_dda_log_event("Post-game margin=" + string(_margin) + " avg=" + string(_avg) + " carry=" + string(_carry));
+}

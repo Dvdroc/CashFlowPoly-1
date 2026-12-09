@@ -17,6 +17,10 @@ if (!variable_global_exists("recipes")) {
 	global.dda_last_change_turn = -999;
 	global.dda_turn_checked = -1;
 	global.dda_log = [];
+	global.dda_carry = 0;
+	global.dda_history = [];
+	scr_dda_state_load();
+	scr_dda_apply_start_level();
 	global.board_slots = undefined;
 	global.board_slot_indices = undefined;
 	global.bot_act_at = 0;
